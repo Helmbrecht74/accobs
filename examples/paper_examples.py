@@ -8,11 +8,13 @@ String-Rewriting Systems". Run from the repository root with
 from accobs import SRS, Decider, Observer, ROSystem
 
 
-def example_4_1(corrected: bool) -> ROSystem:
+def example_4_1(corrected: bool, exclude_one: bool = False) -> ROSystem:
     """Words a^(2^n). The version in the paper also accepts other lengths
     (see docs/requirements.md, erratum E1); the corrected observer also
     reports the parity of the number of newly created letters, so that the
-    decider can forbid backward steps."""
+    decider can forbid backward steps. With ``exclude_one`` the decider also
+    demands at least one halving phase, so that exactly {a^(2^n) : n >= 1}
+    is accepted, as claimed in the paper."""
     srs = SRS({"aa": {"A"}, "AA": {"a"}, "A": {"B"}, "a": {"B"}})
     if not corrected:
         observer = Observer.from_patterns(
@@ -30,7 +32,11 @@ def example_4_1(corrected: bool) -> ROSystem:
             default="6",
         )
         to_upper, to_lower = "([2o][2e])*[2o]?4", "([1o][1e])*[1o]?3"
-        decider = Decider.from_regex(f"3({to_upper}{to_lower})*({to_upper})?5", observer.output_alphabet)
+        if exclude_one:
+            pattern = f"3(({to_upper}{to_lower})*{to_upper}|({to_upper}{to_lower})+)5"
+        else:
+            pattern = f"3({to_upper}{to_lower})*({to_upper})?5"
+        decider = Decider.from_regex(pattern, observer.output_alphabet)
     return ROSystem(srs, observer, decider, input_alphabet="a")
 
 
@@ -46,11 +52,14 @@ def example_5_1() -> ROSystem:
 
 
 def main() -> None:
-    for corrected in (False, True):
-        system = example_4_1(corrected)
+    variants = [
+        ("as in the paper", example_4_1(False)),
+        ("corrected, n >= 0", example_4_1(True)),
+        ("corrected, n >= 1", example_4_1(True, exclude_one=True)),
+    ]
+    for name, system in variants:
         accepted = [n for n in range(40) if system.accepts("a" * n)]
-        print(f"Example 4.1 ({'corrected' if corrected else 'as in the paper'}): "
-              f"a^n accepted for n in {accepted}")
+        print(f"Example 4.1 ({name}): a^n accepted for n in {accepted}")
     print("\nWitness for a^8 (corrected):", example_4_1(True).run_on_string("a" * 8), sep="\n")
 
     system = example_5_1()

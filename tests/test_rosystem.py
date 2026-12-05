@@ -39,11 +39,13 @@ def powers_of_two_as_in_paper(decider_pattern="3((1*3)|(2*4))*5"):
     return ROSystem(SRS(POWER_RULES), observer, decider, input_alphabet="a")
 
 
-def powers_of_two_corrected():
+def powers_of_two_corrected(exclude_one=False):
     """Example 4.1 with an observer that also reports the parity of the
     number of newly created letters. A forward (halving) step flips that
     parity and a backward step keeps it, so the decider can require that
-    the phases a -> A and A -> a alternate and never go backwards."""
+    the phases a -> A and A -> a alternate and never go backwards.
+    With ``exclude_one`` at least one halving phase is required, which
+    gives exactly {a^(2^n) : n >= 1}, the language claimed in the paper."""
     observer = Observer.from_patterns(
         "aAB",
         [
@@ -55,7 +57,11 @@ def powers_of_two_corrected():
     )
     to_upper = "([2o][2e])*[2o]?4"
     to_lower = "([1o][1e])*[1o]?3"
-    decider = Decider.from_regex(f"3({to_upper}{to_lower})*({to_upper})?5", observer.output_alphabet)
+    if exclude_one:
+        pattern = f"3(({to_upper}{to_lower})*{to_upper}|({to_upper}{to_lower})+)5"
+    else:
+        pattern = f"3({to_upper}{to_lower})*({to_upper})?5"
+    decider = Decider.from_regex(pattern, observer.output_alphabet)
     return ROSystem(SRS(POWER_RULES), observer, decider, input_alphabet="a")
 
 
@@ -82,6 +88,13 @@ def test_example_4_1_corrected_accepts_exactly_powers_of_two():
     system = powers_of_two_corrected()
     accepted = [n for n in range(0, 70) if system.accepts("a" * n)]
     assert accepted == [1, 2, 4, 8, 16, 32, 64]
+
+
+def test_example_4_1_corrected_as_claimed_in_the_paper():
+    system = powers_of_two_corrected(exclude_one=True)
+    assert system.srs.is_inverse_context_free()        # same component classes as the paper
+    accepted = [n for n in range(0, 70) if system.accepts("a" * n)]
+    assert accepted == [2, 4, 8, 16, 32, 64]
 
 
 # ---------------------------------------------------------------- Example 5.1 (T3)
