@@ -43,7 +43,11 @@ print(system.run_on_string("aaaa"))
 #   observation: 3 2 4 3 5
 ```
 
-The paper's version of this example also accepts lengths that are not powers of two. `examples/paper_examples.py` contains a corrected version, and `docs/requirements.md` (erratum E1) explains the problem. To run the examples:
+**Erratum.** As printed in the paper, Example 4.1 also accepts lengths that are not powers of two: exactly the aⁿ with n not divisible by 3, e.g. `aaaaa ⇒ aaaA ⇒ aAA ⇒ aa ⇒ A ⇒ B` with observation `3 1 1 3 4 5`. The decider does not force the two halving phases to alternate, and a rewrite step in the wrong direction (e.g. `AAAa ⇒ Aaa`) stays in the same observer class.
+
+`examples/paper_examples.py` contains a corrected version with the same rules. Its observer also reports the parity of the number of letters created in the current phase: a forward step flips this parity, a backward step keeps it. The decider then requires the parity to alternate within a phase and the phases to alternate. This system accepts exactly {a^(2ⁿ) : n ≥ 1} (checked up to n = 100).
+
+To run the examples:
 
 ```bash
 python3 -m examples.paper_examples

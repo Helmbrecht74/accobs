@@ -10,7 +10,8 @@ from accobs import SRS, Decider, Observer, ROSystem
 
 def example_4_1(corrected: bool, exclude_one: bool = False) -> ROSystem:
     """Words a^(2^n). The version in the paper also accepts other lengths
-    (see docs/requirements.md, erratum E1); the corrected observer also
+    (every n not divisible by 3, because backward steps such as
+    AAAa => Aaa go unnoticed; see the erratum in the README); the corrected observer also
     reports the parity of the number of newly created letters, so that the
     decider can forbid backward steps. With ``exclude_one`` the decider also
     demands at least one halving phase, so that exactly {a^(2^n) : n >= 1}

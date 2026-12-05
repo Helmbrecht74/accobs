@@ -74,7 +74,7 @@ def test_example_4_1_as_in_paper_accepts_powers_of_two():
 
 
 def test_example_4_1_as_in_paper_also_accepts_other_lengths():
-    """Erratum E1: the decider does not force the phases to alternate, so
+    """Erratum (see README): the decider does not force the phases to alternate, so
     the system accepts every length that is not divisible by 3."""
     system = powers_of_two_as_in_paper()
     result = system.run_on_string("aaaaa")
