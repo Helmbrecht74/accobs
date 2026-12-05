@@ -1,0 +1,63 @@
+"""
+Examples 4.1 and 5.1 of Cavaliere & Leupold, "Observation of
+String-Rewriting Systems". Run from the repository root with
+
+    python3 -m examples.paper_examples
+"""
+
+from accobs import SRS, Decider, Observer, ROSystem
+
+
+def example_4_1(corrected: bool) -> ROSystem:
+    """Words a^(2^n). The version in the paper also accepts other lengths
+    (see docs/requirements.md, erratum E1); the corrected observer also
+    reports the parity of the number of newly created letters, so that the
+    decider can forbid backward steps."""
+    srs = SRS({"aa": {"A"}, "AA": {"a"}, "A": {"B"}, "a": {"B"}})
+    if not corrected:
+        observer = Observer.from_patterns(
+            "aAB", [("a+A+", "1"), ("A+a+", "2"), ("a+", "3"), ("A+", "4"), ("B", "5")], default="6"
+        )
+        decider = Decider.from_regex("3((1*3)|(2*4))*5", "123456")
+    else:
+        observer = Observer.from_patterns(
+            "aAB",
+            [
+                ("(aa)+A+", "[1e]"), ("a(aa)*A+", "[1o]"),
+                ("(AA)+a+", "[2e]"), ("A(AA)*a+", "[2o]"),
+                ("a+", "3"), ("A+", "4"), ("B", "5"),
+            ],
+            default="6",
+        )
+        to_upper, to_lower = "([2o][2e])*[2o]?4", "([1o][1e])*[1o]?3"
+        decider = Decider.from_regex(f"3({to_upper}{to_lower})*({to_upper})?5", observer.output_alphabet)
+    return ROSystem(srs, observer, decider, input_alphabet="a")
+
+
+def example_5_1() -> ROSystem:
+    """The language a+b+, with the compound symbols [ca] and [bd]."""
+    srs = SRS({"a": {"[ca]"}, "b": {"[bd]"}, "[ca]a": {"[ca]"}, "b[bd]": {"[bd]"}, "[ca][bd]": {"Y"}})
+    observer = Observer.from_patterns(
+        srs.alphabet,
+        [("a+b+", "1"), ("[ca]a*b+", "2"), ("[ca]a*b*[bd]", "3"), ("Y", "4")],
+        default="5",
+    )
+    return ROSystem(srs, observer, Decider.from_regex("123+4", "12345"), input_alphabet="ab")
+
+
+def main() -> None:
+    for corrected in (False, True):
+        system = example_4_1(corrected)
+        accepted = [n for n in range(40) if system.accepts("a" * n)]
+        print(f"Example 4.1 ({'corrected' if corrected else 'as in the paper'}): "
+              f"a^n accepted for n in {accepted}")
+    print("\nWitness for a^8 (corrected):", example_4_1(True).run_on_string("a" * 8), sep="\n")
+
+    system = example_5_1()
+    print("\nExample 5.1:")
+    for word in ["ab", "aabbb", "ba", "aba"]:
+        print(f"  {word!r}: {system.run_on_string(word)}")
+
+
+if __name__ == "__main__":
+    main()
