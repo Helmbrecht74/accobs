@@ -86,3 +86,7 @@ In general, acceptance by RO systems cannot be decided: Theorem 4.1 of the paper
 ```bash
 python3 -m pytest
 ```
+
+## License
+
+BSD 3-Clause; see [LICENSE](LICENSE).
